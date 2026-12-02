@@ -1,0 +1,24 @@
+# Physics Commons 19 — zweiter lokaler Lauf, 451 Spins
+
+## Ausgangspunkt und Ergebnis
+
+Die Startfolge ist die beste Folge aus Lauf 1. Ihr SHA-256-Eingabedateihash steht im Ergebnisdatensatz. Start und Endergebnis sind identisch. Die Energie beträgt 16133, der Merit-Faktor 6.303880245460, der Abstand zum [Commons-Referenzwert](https://openrsi.foundation/openrsi-physics/#task-labs-bernasconi) 3508. Der Lauf hat keine Verbesserung des Rekords erzeugt. Der offizielle Benchmark-Checker wurde nicht ausgeführt. Es wurden keine externen Folgen heruntergeladen und keine Ergebnisse veröffentlicht.
+
+## Größere Spin-Gruppen
+
+- Zusätzlich selbst erzeugte Startfolgen: 133260 zyklische Charakterfolgen bzw. Produkte/Modulationen; Symmetrieäquivalente können enthalten sein. Sie ergänzen die ausdrücklich mitgeführte Startfolge aus Lauf 1.
+- 384 verschobene Fenster mit jeweils einem exakt optimierten 16-Stellen-Block. Danach 28 Gruppenläufe mit je 80 übernommenen Mehrspinzügen. Jeder übernommene Zug schaltet mindestens 3 und höchstens 16 Spins gleichzeitig um; 1392 Züge erhöhten vorübergehend die Energie. Das beste gefundene Ergebnis wird davon getrennt aufbewahrt.
+- In allen 2624 Blöcken wurden die Energien für alle 65536 Belegungen über eine ganzzahlige Walsh-Transformation bestimmt: insgesamt 171966464 Belegungen **mit Überschneidungen**, nicht ebenso viele verschiedene Folgen. Auswahl der Blöcke u. a. nach lokalen Kosten, räumlicher Nachbarschaft und probeweise verfolgten Flip-Pfaden. Globales Suchbudget und Zufallsstartwert stehen im Programm.
+- Für einen Block sind Vorzeichen außerhalb fixiert. Jede Korrelation ist damit ein Polynom vom Grad höchstens zwei in den 16 variablen Vorzeichen. Durch Quadrieren entsteht das Energiepolynom; beim Multiplizieren entsprechen sich XOR der Variablenmasken und Vorzeichenmultiplikation. Die Walsh-Transformation wertet genau dieses Polynom für jede Belegung aus. Die Ganzzahlen bleiben in den gewählten Typen darstellbar. Die Übergänge wurden unabhängig über direkte Autokorrelation nachgerechnet.
+
+## Exakte Prüfung des lokalen Minimums
+
+Die jeweils beste Energieänderung beim gleichzeitigen Umdrehen **genau** eines, zweier, dreier und vierer verschiedener Spins beträgt +88, +368, +632 bzw. +820. Alle 15187425 ungeordneten Tripel sind direkt abgedeckt. Von den 1700991600 Quartetten mussten in der nachfolgenden Schrankenprüfung 77 ohne Schrankenabkürzung ausgewertet werden. Ein Quartett, das das exakte Minimum erreicht, besteht aus den nullbasierten Positionen [122, 219, 236, 430]; die Energie der so geänderten Folge ist 16953.
+
+Herleitung der Viererprüfung: Der Beitrag eines einzelnen Flips zur Korrelation bei Verschiebung k ist d_i(k) = -2 s_i (s_(i-k) + s_(i+k)), mit null außerhalb der Folge. Für jedes gleichzeitig geflippte Paar ist an seiner gemeinsamen Verschiebung die Korrektur 4 s_i s_j zu addieren. Quadrieren und Summieren liefert für die Energieänderung ein Polynom vom Grad vier in den Flip-Indikatoren. Seine Ein- und Zweierbeiträge lassen sich exakt tabellieren. Jeder reine Dreierbeitrag hat Betrag höchstens 128 (drei Terme mit Betrag höchstens 32 sowie bei gleichem Abstand ein weiterer Term mit Betrag 32). Ein reiner Viererbeitrag ist 0 oder hat Betrag 64: Bei i<j<k<l können genau zwei der drei disjunkten Paarungen denselben Abstand haben, wenn i+l=j+k; andernfalls keine. Beim Anhängen einer vierten Position an ein bekanntes Tripel fehlen deshalb zusätzlich zum linearen Beitrag des vierten Spins und seinen drei Paarwechselwirkungen drei Dreierbeiträge und ein Viererbeitrag. Zusammen sind diese fehlenden Beiträge nicht kleiner als -448. Präfixe und Einzelkandidaten werden nur dann verworfen, wenn ihr sicherer unterer Wert den exakt erreichten oberen Wert nicht unterbieten kann. Das liefert das Viererminimum ohne statistische Annahme. Es ist kein Ausschluss von Verbesserungen ab fünf Spins und kein globaler Optimalitätsbeweis.
+
+Kontrollen: Sämtliche Endkorrelationen wurden durch Ganzzahlkorrelation und unabhängig mit XOR/Popcount verglichen. 238 Walsh-Werte wurden direkt an kompletten Folgen überprüft. Zusätzlich wurden 4760 Drei-/Viererenergien in zwei Blöcken, darunter ein zusammenhängender Block mit vielen gleichen Abständen, gegen die unabhängige Walsh-Auswertung geprüft. Die Extremzüge der Dreier- und Viererprüfung wurden ebenfalls direkt nachgerechnet.
+
+## Reproduktion
+
+Python 3, NumPy 2.5.4, SciPy 1.18.0. Aus dem Materialordner `python gruppen_suche.py` aufrufen. Standardmäßig wird die Ergebnisdatei des ersten Laufs aus dem Nachbarordner eingelesen; mit `--start` lässt sich der Pfad ausdrücklich angeben. Die JSON-Ausgabe enthält Folge, Korrelationen, Zughäufigkeiten, Bestwerte der Läufe und die exakten lokalen Prüfergebnisse. FFTs für Vorselektion und Vorschläge liefen mit einem Worker.
